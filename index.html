@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宝宝的情话盲盒</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            font-size: 24px;
+            color: #f5576c;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        #quoteBox {
+            min-height: 120px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #f093fb;
+            transition: all 0.3s ease;
+        }
+        #quoteBox.fade {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        button {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(245, 87, 108, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .tip {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💌 宝宝的情话盲盒</h1>
+        <div id="quoteBox">点击按钮，抽取今日爱意</div>
+        <button onclick="getRandomQuote()">抽取专属情话</button>
+        <div class="tip">无限次抽取，每次都不一样</div>
+    </div>
+
+    <script>
+        // 你的所有情话（每行一句，可直接增删）
+        const quotes = [
+            "一个男人，如果没被别人叫过爸爸，没叫过别人妈妈，人生是不完整的。现在我觉得这句话也不完整，还得加上一个：一个让你朝夕牵挂的爱人。",
+            "人这一辈子，能遇到一个让自己明白什么是爱，能够不掺杂任何其他因素，纯粹的去爱这个人，就像JOJO里齐柏林大叔说的，爱而得到她，是第一位的幸福。这句话我从刚识字的时候就记住了。谁说不是一种冥冥注定呢？晚安，爱你。",
+            "今天刷到一个职业，秒回师。之前媳妇还说，对我的要求之一是秒回信息。确实我回信息是选择性的。媳妇信息都是看到就回复。别人的信息，看我啥时候有动力清未读红点的时候吧",
+            "要是有个像海贼王里生命卡一样的东西就好了。可以随时共享媳妇的状态。然后等睡醒了就亲一口",
+            "遇到媳妇之前：既然被生下来了，那就随缘活着呗。等哪天死了就死了。遇到媳妇之后：所有经历，都是铺垫。即便最终归于尘土，那也是幸福的一生",
+            "怎么会有这么让我痴迷的女人呢。笑起来整个世界都美好了",
+            "以前到处浪。现在只跟宝宝面前浪。",
+            "目前我觉得做的最成功的事情，是每天爱宝宝多一点，这一点不止一点",
+            "我以前，开玩笑说女生不要化妆，因为对男生胃不好。其实背后的逻辑是：如果一个男生真的全身心的喜欢一个女生，好的状态要更好，不好的状态要想办法一起扛过去。在我面前表现出的脆弱，会让我有一种被信任和被依赖的满足感。因为你没有在别人面前展现，而是你知道在我这里，可以没有任何顾虑去展示自己的脆弱。不用端着",
+            "又想宝宝了。最近干啥都提不起精神。满脑子全是宝宝。",
+            "每天爱你多一点，这一点不止一点",
+            "相处多半年了也算是。说长吧，感觉只是刚开始。说短吧，我也经历过更短的。忘记谁说过，年轻的时候总喜欢谈永恒。经历多了才明白，没有什么是永恒的。一切都是在变化的。我能察觉到的变化就是，对一个人的喜欢，是没有上限的，随着时间不断累积，永远不会有尽头。",
+            "想一直黏着宝宝。想把宝宝挂在身上。",
+            "这个女人说好可爱呀的时候是真的夹，但也是真可爱，是真的喜欢。(*∩_∩*)~",
+            "拥有了宝宝，就拥有了世界",
+            "我从小就不想结婚。如果是因为爱一个人，对方想结婚，我也可以配合。多少也是妥协的一种形式。但媳妇不一样。她是我唯一一个，主动有想结婚念头的女人。当然结婚只是目前能想到的最高绑定形式。如果有别的更紧密绑定的形式，比结婚还深刻，那更好。目的就一个，把彼此完全的交给对方。",
+            "最好就是一直粘着，一分一秒都不分开",
+            "今天。似乎突破了一个记录。和宝宝连麦超过11小时。寓意一生一世❦",
+            "喜怒哀乐都有我，比什么都快洛",
+            "把头蒙进被窝，那你也要蒙着我，趴在我的胸口，让地球引力，拉近我们的距离，让我们中间没有缝隙，我们紧紧贴在一起，感受彼此，心跳和呼吸，体温和爱意，脉搏和情绪，会开心在一起，会温馨在一起，会甜蜜在一起，会幸福在一起，会爱你一辈子，会爱我一辈子",
+            "我们是天造地设的一对儿，在一起都是天意",
+            "对这个女人真的是全身心的爱。以至于一个渣男似乎都变成了一个纯情男生、纯爱男。",
+            "特意含了一颗话梅去见宝宝，这样亲亲得时候就是酸酸甜甜的味道了",
+            "媳妇儿太可爱了，越看越爱",
+            "媳妇儿是我的女神",
+            "在你的心里有我，在你的身边是我，刹那是永恒，有你才完整，不管是什么轮廓，不管是什么结果，我管你这那的，这辈子认定你了",
+            "媳妇儿就是我的幸运星，这个女人真的，太牛逼了！",
+            "👩：真羡慕你有这么好的媳妇，我：我也羡慕我自己",
+            "爱我宝宝才是一件正经事",
+            "对宝宝真的是爱不够呀",
+            "每天醒来第一件事就是想你",
+            "睡觉，和这个世界说爱你。因为宝宝就是我的全世界。",
+            "爱你宝宝！心里当然爱意凶猛。感谢上苍让我遇到你。感谢是你，成为我的爱人。也感谢时间，让我意识到什么是我想爱和想给予的爱意"
+        ];
+
+        let usedQuotes = [];
+
+        function getRandomQuote() {
+            const quoteBox = document.getElementById('quoteBox');
+            quoteBox.classList.add('fade');
+            
+            setTimeout(() => {
+                if (usedQuotes.length === quotes.length) {
+                    usedQuotes = [];
+                }
+                
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * quotes.length);
+                } while (usedQuotes.includes(randomIndex));
+                
+                usedQuotes.push(randomIndex);
+                quoteBox.textContent = quotes[randomIndex];
+                quoteBox.classList.remove('fade');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
